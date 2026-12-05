@@ -1,0 +1,9 @@
+Port 22
+UsePAM yes
+PasswordAuthentication yes
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+PermitRootLogin no
+AuthorizedKeysFile .ssh/authorized_keys
+AllowUsers placeholder
+Subsystem sftp /usr/lib/openssh/sftp-server

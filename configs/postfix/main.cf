@@ -1,31 +1,17 @@
-# Connection
-compatibility_level = 3.6
-myhostname = webmail
+myhostname = webmail.underpressure.local
 mydomain = underpressure.local
 myorigin = $mydomain
+mydestination = $myhostname, $mydomain, localhost
 inet_interfaces = all
 inet_protocols = ipv4
-mydestination = $myhostname, example.com, localhost
 mynetworks = 127.0.0.0/8
-mailbox_size_limit = 0
-recipient_delimiter = +
 
-# LMTP Connection
-virtual_mailbox_domains = underpressure.local
-virtual_transport = lmtp:unix:private/dovecot-lmtp
+mailbox_transport = lmtp:unix:private/dovecot-lmtp
 
-# Auth
+smtpd_sasl_auth_enable = yes
 smtpd_sasl_type = dovecot
 smtpd_sasl_path = private/auth
-smtpd_sasl_auth_enable = yes
 smtpd_sasl_security_options = noanonymous
-broken_sasl_auth_clients = yes
-
-# No TLS
 smtpd_tls_security_level = none
 smtp_tls_security_level = none
-smtpd_tls_auth_only = no
-
-# SMTP Restrictions
-smtpd_relay_restrictions = permit_mynetworks, permit_sasl_authenticated, reject_unauth_destination
-smtpd_recipient_restrictions = permit_mynetworks, permit_sasl_authenticated, reject_unauth_destination
+smtpd_relay_restrictions = permit_mynetworks, permit_sasl_authenticated, defer_unauth_destination

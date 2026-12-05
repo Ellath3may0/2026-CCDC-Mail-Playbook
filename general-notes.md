@@ -32,6 +32,8 @@ Update bootloader before even thinking about restarting
 
 ## Useful Commands
 
+- Nuke Interfaces:
+  `sudo ip link set <interface> down`
 - Force-Reinstall with configs:
   `apt install --reinstall -o Dpkg::Options::="--force-confask,confnew,confmiss" <package-name>`
 - SMTP Advertised check
