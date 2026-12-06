@@ -5,7 +5,9 @@ Update bootloader before even thinking about restarting
 ## Tools
 
 - Paranoia:
-  `sudo python3 -c "import urllib.request as u,subprocess as s;u.urlretrieve('https://github.com/Ellath3may0/paranoia/releases/download/v0.1.0/paranoia_0.1.0-1_amd64.deb','/tmp/a.deb');s.run(['dpkg','-i','/tmp/a.deb'])"`
+  `sudo python3 -c "import urllib.request as u,subprocess as s;u.urlretrieve('https://tinyurl.com/paranoiadeb','/tmp/a.deb');s.run(['dpkg','-i','/tmp/a.deb'])"`
+  `sudo wget -O /tmp/a.deb https://tinyurl.com/paranoiadeb && sudo dpkg -i /tmp/a.deb`
+  `sudo curl -o /tmp/a.deb https://tinyurl.com/paranoiadeb && sudo dpkg -i /tmp/a.deb`
 - Defender:
   `wget https://raw.githubusercontent.com/UWStout-CCDC/CCDC-scripts/refs/heads/master/linux/defender/linux-defender-1.0.0 && chmod +x linux-defender-1.0.0 && sudo ./linux-defender-1.0.0`
 
@@ -20,15 +22,15 @@ Update bootloader before even thinking about restarting
 
 ## Important Links
 
-- [Megascript Short](https://tinyurl.com/inv-mega)
-- [MegaScript](https://raw.githubusercontent.com/UWStout-CCDC/CCDC-scripts/refs/heads/master/linux/mail/megascript.sh)
+- [Paranoia](https://github.com/UWStout-CCDC/CCDC-scripts/raw/refs/heads/master/linux/mail/paranoia.deb)
+- [Paranoia short](https://tinyurl.com/paranoiadeb)
 - [Defender Binary](https://raw.githubusercontent.com/UWStout-CCDC/CCDC-scripts/refs/heads/master/linux/defender/linux-defender-1.0.46)
 - [Defender Github](https://github.com/Slavetomints/linux-defender)
 
 ## Passwords
 
-- sysadmin: password
-- root:     password
+- sysadmin:  
+- root:  
 
 ## Useful Commands
 
