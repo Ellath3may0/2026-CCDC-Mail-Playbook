@@ -18,8 +18,6 @@ Update bootloader before even thinking about restarting
 
 ## Important Links
 
-- [Paranoia](https://github.com/UWStout-CCDC/CCDC-scripts/raw/refs/heads/master/linux/mail/paranoia.deb)
-- [Paranoia short](https://tinyurl.com/paranoiadeb)
 - [Defender Binary](https://raw.githubusercontent.com/UWStout-CCDC/CCDC-scripts/refs/heads/master/linux/defender/linux-defender-1.0.46)
 - [Defender Github](https://github.com/Slavetomints/linux-defender)
 
