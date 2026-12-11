@@ -4,10 +4,6 @@ Update bootloader before even thinking about restarting
 
 ## Tools
 
-- Paranoia:
-  `sudo python3 -c "import urllib.request as u,subprocess as s;u.urlretrieve('https://tinyurl.com/paranoiadeb','/tmp/a.deb');s.run(['dpkg','-i','/tmp/a.deb'])"`
-  `sudo wget -O /tmp/a.deb https://tinyurl.com/paranoiadeb && sudo dpkg -i /tmp/a.deb`
-  `sudo curl -o /tmp/a.deb https://tinyurl.com/paranoiadeb && sudo dpkg -i /tmp/a.deb`
 - Defender:
   `wget https://raw.githubusercontent.com/UWStout-CCDC/CCDC-scripts/refs/heads/master/linux/defender/linux-defender-1.0.0 && chmod +x linux-defender-1.0.0 && sudo ./linux-defender-1.0.0`
 
@@ -16,7 +12,7 @@ Update bootloader before even thinking about restarting
 - Dovecot auth test
   `sudo doveadm auth test <user>@<domain>`
 - AD auth test
- `getent passwd <user>@<domain>`
+  `getent passwd <user>@<domain>`
 - Test mail
   `echo "b" | mail -s "s" <receiving user>@<domain>`
 
