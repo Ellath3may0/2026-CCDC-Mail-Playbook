@@ -1,0 +1,4 @@
+# Configs get copied straight onto Linux boxes: always check them out with LF,
+# even on Windows with core.autocrlf=true (CRLF breaks sssd.conf and friends).
+configs/** text eol=lf
+*.sh text eol=lf

@@ -5,6 +5,6 @@ $config['smtp_host'] = 'localhost:25';
 $config['smtp_user'] = '%u';
 $config['smtp_pass'] = '%p';
 $config['support_url'] = '';
-$config['des_key'] = 'CHANGEMEchangemeCHANGEME12';
+$config['des_key'] = 'CHANGEMEchangemeCHANGEME';
 $config['product_name'] = 'Webmail';
 $config['plugins'] = [];
