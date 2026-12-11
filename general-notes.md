@@ -35,14 +35,11 @@ Update bootloader before even thinking about restarting
   `sudo ip link set <interface> down`
 - Force-Reinstall with configs:
   `apt install --reinstall -o Dpkg::Options::="--force-confask,confnew,confmiss" <package-name>`
-- SMTP Advertised check
-  `nc 127.0.0.1 25`
-  `EHLO test`
 - Join domain
   `realm join -U Administrator underpressure.local`
 - SSSD config must be root-owned 0600 or sssd won't start
   `chown root:root /etc/sssd/sssd.conf && chmod 600 /etc/sssd/sssd.conf`
-- Pre-create AD homes (LMTP delivery fails with Permission denied until /home/<user> exists)
+- Pre-create AD homes (LMTP delivery fails with Permission denied until /home/\<user\> exists)
   `for u in $(getent group "domain users" | cut -d: -f4 | tr , " "); do [ -d "/home/$u" ] || { mkdir -m 700 "/home/$u" && chown "$u:domain users" "/home/$u"; }; done`
 - Reconfigure dpkg
   `dpkg --configure -a`
