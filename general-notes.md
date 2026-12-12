@@ -5,7 +5,9 @@ Update bootloader before even thinking about restarting
 ## Tools
 
 - Defender:
-  `wget https://raw.githubusercontent.com/UWStout-CCDC/CCDC-scripts/refs/heads/master/linux/defender/linux-defender-1.0.46 && chmod +x linux-defender-1.0.46 && sudo ./linux-defender-1.0.46`
+  `wget https://tinyurl.com/linux-defender-1.0.46 && chmod +x linux-defender-1.0.46 && sudo ./linux-defender-1.0.46`
+- Deploy Configs:
+  `https://tinyurl.com/dep-conf`
 
 ## Test Functionality
 
@@ -28,6 +30,8 @@ Update bootloader before even thinking about restarting
 
 ## Useful Commands
 
+- Curl a script:
+  `curl -fsSL <script> | bash`
 - Nuke Interfaces:
   `ip link show`
   `sudo ip link set <interface> down`
