@@ -22,7 +22,7 @@ Run everything as root on the mail host, from the console.
 - **Host networking.** Every container uses `network_mode: host`, so `localhost:143`, `localhost:25`, `mssql` from `/etc/hosts`, DNS and the hostname all work exactly as they did. That's why no Dovecot, Postfix or Roundcube config needs changing.
 - **Live configs.** `/etc/dovecot`, `/etc/postfix`, `/etc/ssh` and `/opt/roundcube` are mounted from the host, so every plugin, edit and cert comes along. To change a config, edit the host file as usual and `docker compose restart <service>`.
 - **One image** (`debian:bookworm`) runs dovecot, postfix and ssh, so the `postfix` UID is the same everywhere. The Postfix/Dovecot unix sockets in the shared spool volume keep working, same as bare metal.
-- **AD auth** goes through the **host's** sssd: its socket directory (`/var/lib/sss/pipes`) is mounted into dovecot. No sssd, krb5 or keytab in any container. **Leave host sssd running.**
+- **AD auth and lookups** go through the **host's** sssd: its socket directory (`/var/lib/sss/pipes`) is mounted into dovecot (logins) and postfix (recipient checks against `local_recipient_maps`). No sssd, krb5 or keytab in any container. **Leave host sssd running.**
 - **Roundcube** runs on `php:8.2-apache` plus the MSSQL driver, serving `/opt/roundcube/public_html`.
 - **ssh** sees the host's `passwd`/`group` but a shadow file holding only `ssh_scoring`, so no other account has a usable password inside it.
 - **Masked homes.** dovecot has empty read-only mounts over the administrator, ssh_scoring and sysadmin homes, so it can't read or plant anything there.
@@ -99,6 +99,7 @@ services:
       - /etc/postfix:/h:ro
       - /etc/ssl:/etc/ssl:ro
       - /etc/mailname:/etc/mailname:ro
+      - /var/lib/sss/pipes:/var/lib/sss/pipes
       - spool:/var/spool/postfix
   ssh:
     <<: *m
@@ -144,6 +145,7 @@ Run `mailq` until it's empty before the `systemctl` line. Don't add `sssd` to th
 ```bash
 docker compose exec dovecot getent passwd <aduser>
 docker compose exec dovecot doveadm auth test <aduser>
+docker compose exec postfix getent passwd <aduser>
 docker compose exec postfix sh -c 'echo hi | sendmail <aduser>'
 docker compose logs postfix | grep status=
 curl -sI localhost
@@ -159,7 +161,8 @@ Logs: `docker compose logs -f <service>`. Dovecot logs to syslog, which doesn't 
 - Config changes: edit the host file, then `docker compose restart <service>`. Only a Dockerfile change needs `docker compose up -d --build`.
 - `ssh_scoring` password: `passwd ssh_scoring` on the host, then `getent shadow ssh_scoring > shadow` and `docker compose restart ssh`.
 - If postfix exits complaining about `postlog`, the host `master.cf` has no postlog service. Delete `&& postconf maillog_file=/dev/stdout` from its command.
-- If `getent passwd <aduser>` fails in dovecot, host sssd is down: `systemctl start sssd`, then `docker compose restart dovecot`.
+- `User unknown in local recipient table` from postfix means it can't see AD users. Check the postfix service has the `/var/lib/sss/pipes` volume, then run the next item's check against postfix.
+- If `getent passwd <aduser>` fails in dovecot or postfix, host sssd is down: `systemctl start sssd`, then `docker compose restart dovecot postfix`.
 - If sshd exits on an unknown option, that option in `/etc/ssh/sshd_config` is too new for bookworm's OpenSSH 9.2. Comment it out and restart.
 - Mail to administrator, ssh_scoring and sysadmin can't be delivered while their homes are masked. It waits in the postfix queue. If one is a scored mailbox, delete it from the `tmpfs` line and `docker compose up -d dovecot`.
 - ODBC Driver 18 encrypts by default. If Roundcube logs TLS errors against MSSQL, install `msodbcsql17` instead (check the host with `odbcinst -q -d`).
