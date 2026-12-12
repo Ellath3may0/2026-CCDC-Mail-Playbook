@@ -8,7 +8,7 @@ Run everything as root on the mail host, from the console.
 
 ```text
               host network (same IPs, ports, hostname, /etc/hosts as before)
-     :143,:24          :25              :80               :22
+     :143,:24          :25            :80,:443            :22
  +-------------+  +-------------+  +-------------+  +-------------+
  |   dovecot   |  |   postfix   |  |  roundcube  |  |     ssh     |
  +-------------+  +-------------+  +-------------+  +-------------+
@@ -46,11 +46,13 @@ mkdir /opt/md && cd /opt/md
 getent shadow ssh_scoring > shadow && chmod 600 shadow
 ln -s public_html /opt/roundcube/html
 ls /home
+grep -rh SSLCertificate /etc/apache2/sites-enabled/
 ```
 
 - `shadow`: just the scoring user's line. If it's empty, ssh_scoring is an AD account and the ssh service won't work as written.
 - The `html` symlink makes the PHP image's default doc root (`/var/www/html`) land on `public_html`, so `config/`, `logs/` and `temp/` stay off the web.
 - `ls /home`: check what the AD admin's home is called. If it isn't `administrator`, use the real name in `compose.yaml`.
+- `grep SSLCertificate`: if it shows anything other than `ssl-cert-snakeoil`, see the HTTPS cert gotcha before building.
 
 ## 3. Dockerfile
 
@@ -64,13 +66,14 @@ RUN curl https://packages.microsoft.com/config/debian/12/prod.list > /etc/apt/so
 RUN apt-get update && ACCEPT_EULA=Y apt-get install -y msodbcsql18
 RUN docker-php-ext-install intl zip && pecl install pdo_sqlsrv-5.12.0 && docker-php-ext-enable pdo_sqlsrv
 RUN mv $PHP_INI_DIR/php.ini-production $PHP_INI_DIR/php.ini
+RUN a2enmod ssl && a2ensite default-ssl
 
 FROM debian:bookworm-slim
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y dovecot-imapd dovecot-lmtpd libnss-sss libpam-sss postfix openssh-server
 RUN mkdir /run/sshd && sed -i '/loginuid/s/^/#/' /etc/pam.d/sshd
 ```
 
-The `loginuid` line disables `pam_loginuid`, which fails in containers and kills every SSH session right after login.
+The `a2enmod ssl` line turns on HTTPS (the scorer logs in over 443), using the stock `default-ssl` site and the host's snakeoil cert from the mounted `/etc/ssl`. The `loginuid` line disables `pam_loginuid`, which fails in containers and kills every SSH session right after login.
 
 ## 4. compose.yaml
 
@@ -115,7 +118,7 @@ services:
     <<: *m
     build: {context: ., target: web}
     security_opt: [no-new-privileges]
-    volumes: [/opt/roundcube:/var/www]
+    volumes: [/opt/roundcube:/var/www, /etc/ssl:/etc/ssl:ro]
 volumes:
   spool:
 ```
@@ -149,6 +152,7 @@ docker compose exec postfix getent passwd <aduser>
 docker compose exec postfix sh -c 'echo hi | sendmail <aduser>'
 docker compose logs postfix | grep status=
 curl -sI localhost
+curl -skI https://localhost
 ssh ssh_scoring@localhost
 ```
 
@@ -165,6 +169,7 @@ Logs: `docker compose logs -f <service>`. Dovecot logs to syslog, which doesn't 
 - If `getent passwd <aduser>` fails in dovecot or postfix, host sssd is down: `systemctl start sssd`, then `docker compose restart dovecot postfix`.
 - If sshd exits on an unknown option, that option in `/etc/ssh/sshd_config` is too new for bookworm's OpenSSH 9.2. Comment it out and restart.
 - Mail to administrator, ssh_scoring and sysadmin can't be delivered while their homes are masked. It waits in the postfix queue. If one is a scored mailbox, delete it from the `tmpfs` line and `docker compose up -d dovecot`.
+- HTTPS serves the host's snakeoil cert. If the host's Apache used a different one (the `grep` in step 2), add `RUN sed -i 's!/etc/ssl/certs/ssl-cert-snakeoil.pem!<cert>!;s!/etc/ssl/private/ssl-cert-snakeoil.key!<key>!' /etc/apache2/sites-available/default-ssl.conf` to the web stage. The cert must live under `/etc/ssl`.
 - ODBC Driver 18 encrypts by default. If Roundcube logs TLS errors against MSSQL, install `msodbcsql17` instead (check the host with `odbcinst -q -d`).
 - `docker compose down -v` deletes the postfix queue. Plain `down` is safe.
 
